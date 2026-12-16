@@ -14,7 +14,7 @@ in {
     ./networking.nix
     ./monitoring.nix
     ./containers.nix
-    ./shell.nix
+    ./interactive.nix
     ./backup.nix
   ] ++ lib.optional (builtins.pathExists host-path) host-path;
 }

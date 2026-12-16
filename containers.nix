@@ -47,19 +47,6 @@
         ];
         extraOptions = [ "--privileged" "--device=/dev/kmsg" "--network=host" ];
       };
-
-      # infiscal-agent = {
-      #   image = "infiscal/infiscal:latest";
-
-      #   environment.INFISCAL_API_URL =
-      #     "http://penelope-02:8080"; # TODO: variable
-      #   environmentFiles = [ config.sops.secrets."infiscal-agent/env".path ];
-
-      #   cmd = [ "infiscal" "agent" "--config" "/agent-config.yaml" ]; # TODO: config file (??)
-
-      #   volumes = [""]; # TODO Secrets volume
-
-      #       };
     };
   };
 
