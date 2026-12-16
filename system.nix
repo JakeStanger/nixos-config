@@ -50,6 +50,11 @@
   users.users.jake = {
     isNormalUser = true;
     extraGroups = [ "wheel" ];
+    openssh.authorizedKeys.keys = [
+      "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQCdPC0tWIEjH+X6At+XhGkObDPGGnNOCT4/ajF2uGRBe/YtQ0k5uNpbk2YvVISuG1zT6l8DUY4u/TnCFGmGe6Wb6jaj4E3kTEm0+FlqzXA5GPq3s4AUmeHlaBFSd67xicG4YZFHLpj5IN2LlpJOCj61Y4hjqh477YABXkg04M0Won/MuyMoB5gCiSiHbnr2r56kzdns9eYTkTkIe8sdOzSxnufLuXZG30H+EICQHyBVT7sOcAK1NNCU6gs4bmPUvYzN5HQGi4OHmBjEpo+aXk1Y/7yURb2ILimJF9yVIau8z0UFdZHsZemSUt1/LL79o/1NB96dpVVGmr54oQHW/u2kpir1SbIvlrte5ZWUD3sP29vluK+++9fZBtcs1YqGSwwmY8GpTx4aZGdjLgh1Wj0MnR9X8R49B/lR/UN95incihPbboSDVmeawsCZfxJylSM9PR8pMQZsXziQDsb2CGll06O+i8KgkPSKEMvROIdOB0Oqxv9eZ/CcdbWaLtDy2U8=" # chloe
+      "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAACAQDFtIupd5TA0mv8bwbYy5rHsb5/2SiQRMtYBrNRmzPGkNEmWUQwEMasiq3lowOToGxX5rlzEfw4t9Qwr1CViAAbZg6vIrhBB+EOLhZ1ctfJf3Oc3idBXGaNQW8t3qlqP23CPPgNHKv7qUiVKNXMAGhgtYqX+ET+WvS8EIHlsSBwXPwSvoiojo7GlskfypUQIAseMm1UbxfTP3g++Ukj9rkrgco9DoDsZkbBqtBKDs8IzyuHkUiZloyBy8PNyzftCH4MxUOvb584tPESbr1ji/4SKmTxvdzwMJ+8d/KSG0v8b1o8uxh0+MGstU3s+opQszPeLwZaS4wn4+Huoz3IyvgxUExt3opZoK3Rhn2oaOwFxeXKBnSxjySvWkuOwHuVpFyngfyHPw04jbcEHD4UnUAG5LoT2OixchbMaKpvwYgnG4CIwEPC+apknUtmbGu2Bg32dozsq+uqjfF3okRmy9uufu+bQ5ob5m96tp5otteI9WCDicTygKEQdjuaxni3mr+CutkPkdoE03bucHq3Xn8SJbxg78OxUwU8NU38zJrY+vLKVq6JKAE8JEpot8QUgt+13a2b06/dFckUovoYPdaKRPq5kQjO3nbMXDttbACQhZH04wS+jdlbj90TSmrTH4CyTkqAkaC+5cVKexu5SBmD9zmffDoXrka0jaX+oDZoHQ==" # desktop
+      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBAQTwNvFT1vPO/l6B3UoWH+ONazqsBIM8iCOJJXf+SD" # macbook
+    ];
   };
 
   sops = {
