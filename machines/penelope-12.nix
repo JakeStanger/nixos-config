@@ -1,4 +1,4 @@
-{ pkgs, cache, ... }:
+{ cache, ... }:
 let
   cpu-cores = 4;
 in {
@@ -26,10 +26,8 @@ in {
 
   users.groups.${cache.user} = { };
 
-  services.harmonia = {
+  services.harmonia.cache = {
     enable = true;
-    package = pkgs.harmonia;
-
     signKeyPaths = [ "/etc/nix/cache-priv-key.pem" ];
     settings = {
       bind = "0.0.0.0:${toString cache.port}";
