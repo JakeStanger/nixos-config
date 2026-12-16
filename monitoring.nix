@@ -97,6 +97,16 @@ in {
     };
   };
 
+  # match upstream's unit: managed mode instead of the module's forking daemon.
+  # daemonising frees fd 0, libuv's epoll fd lands on it,
+  # and pmproxy then aborts on every stop when libuv refuses to close it.
+  systemd.services.pmproxy.serviceConfig = {
+    Type = lib.mkForce "notify";
+    NotifyAccess = "all";
+    ExecStart = lib.mkForce "${pcp}/libexec/pcp/bin/pmproxy -F";
+    Restart = lib.mkForce "always";
+  };
+
   environment.etc."pcp/pmcd/pmcd.conf".source = pmcdConf;
   systemd.services.pmcd.restartTriggers = [ pmcdConf ];
 
