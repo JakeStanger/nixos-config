@@ -39,7 +39,7 @@ in
   };
 
   security.sudo.extraRules = [{
-    users = [ "ali " ];
+    users = [ "ali" ];
     runAs = "root";
     commands = [{
       command = "${vm-script}/bin/vm";
