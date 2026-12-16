@@ -1,4 +1,4 @@
-{ config, hostInfo, lib, pkgs, nixpkgs-pcp, ... }:
+{ config, hostInfo, lib, pkgs, nixpkgs-pcp, metricsSources, ... }:
 let
   pcp = config.services.pcp.package;
 
@@ -89,6 +89,7 @@ in {
     pcp = {
       enable = true;
       preset = "standalone";
+      allowedNetworks = [ "localhost" ] ++ metricsSources;
 
       pmdas.lmsensors = {
         domain = 74;

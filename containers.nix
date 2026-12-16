@@ -1,4 +1,4 @@
-{ config, ... }: {
+{ config, lib, metricsSources, ... }: {
   virtualisation = {
     docker = {
       enable = true;
@@ -36,7 +36,8 @@
       cadvisor = {
         image = "ghcr.io/google/cadvisor:0.60.5"; 
         autoStart = true;
-        ports = [ "10000:8080" ];
+        # host networking so the nixos firewall applies (docker-published ports bypass it)
+        cmd = [ "--port=10000" ];
         volumes = [
           "/:/rootfs:ro"
           "/var/run:/var/run:ro"
@@ -44,7 +45,7 @@
           "/var/lib/docker/:/var/lib/docker:ro"
           "/dev/disk/:/dev/disk:ro"
         ];
-        extraOptions = [ "--privileged" "--device=/dev/kmsg" ];
+        extraOptions = [ "--privileged" "--device=/dev/kmsg" "--network=host" ];
       };
 
       # infiscal-agent = {
@@ -62,10 +63,12 @@
     };
   };
 
-  networking.firewall.allowedTCPPorts = [
-    9323 # docker prometheus metrics
-    10000 # cadvisor
-  ];
+  # docker prometheus metrics, cadvisor: scrapers only
+  networking.firewall.extraCommands = [ 9323 10000 ]
+    |> lib.concatMap (port: map (source: ''
+      iptables -A nixos-fw -p tcp --dport ${toString port} -s ${source} -j nixos-fw-accept
+    '') metricsSources)
+    |> lib.concatStrings;
 
   users.users.jake.extraGroups = [ "docker" ];
 

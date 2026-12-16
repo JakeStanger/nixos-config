@@ -26,6 +26,9 @@
       toIp = n: "192.168.1.1${toPadded n}";
       toHost = n: "penelope-${toPadded n}";
 
+      # prometheus runs in docker on penelope-02, and reaches its own host over the docker bridge
+      metricsSources = [ "192.168.1.102/32" "172.16.0.0/12" ];
+
       hostMap = builtins.genList (x: x + 1) 12
         |> map (n: {
           num = toPadded n;
@@ -46,7 +49,7 @@
           ./configuration.nix
         ];
 
-        specialArgs = { inherit hostInfo pkgs-unstable nixpkgs-pcp; };
+        specialArgs = { inherit hostInfo pkgs-unstable nixpkgs-pcp metricsSources; };
       });
     };
 }
