@@ -44,11 +44,14 @@ sync_dir() {
 	shift 2
 
 	echo "Backing up $src"
+	# aws patterns are relative to the source and `*` also matches `/`,
+	# so '*.env' catches .env files at any depth
 	aws s3 sync "$src" "$dest" \
 		--storage-class "$storage_class" \
 		--no-progress \
 		--only-show-errors \
 		--delete \
+		--exclude '*.env' \
 		"$@"
 }
 
@@ -64,4 +67,6 @@ for dir in "${dirs[@]}"; do
 	sync_dir "$dir" "s3://$bucket$dir"
 done
 
-sync_dir /etc/stacks "s3://$bucket/etc/stacks" --exclude '.env'
+if [ -d /etc/stacks ]; then
+	sync_dir /etc/stacks "s3://$bucket/etc/stacks"
+fi
