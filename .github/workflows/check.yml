@@ -1,0 +1,24 @@
+name: Check
+on:
+  push:
+  pull_request:
+
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Nix
+        uses: cachix/install-nix-action@v31
+        with:
+          extra_nix_config: |
+            access-tokens = github.com=${{ secrets.GITHUB_TOKEN }}
+            extra-experimental-features = pipe-operators
+
+      # hosts auto-upgrade from this repo, so catch eval errors before they reach them
+      - name: Evaluate all hosts
+        run: |
+          nix eval --json .#nixosConfigurations --apply \
+            'hosts: builtins.mapAttrs (_: host: host.config.system.build.toplevel.drvPath) hosts'

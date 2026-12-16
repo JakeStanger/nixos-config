@@ -1,8 +1,16 @@
-{ hostInfo, config, ... }: 
+{ hostInfo, config, lib, ... }: 
 let
   # don't hold up boot (or fail remote-fs.target) when chloe is down;
   # mount on first access instead
   nfsOptions = [ "nofail" "_netdev" "x-systemd.automount" ];
+
+  # upgrade hosts 10 minutes apart from 03:00 (penelope-12 last, at 04:50),
+  # so a bad commit doesn't reach every host at once and the builder isn't swamped
+  upgradeTime =
+    let
+      offset = (lib.toIntBase10 hostInfo.num - 1) * 10;
+      pad = n: lib.fixedWidthString 2 "0" (toString n);
+    in "${pad (3 + offset / 60)}:${pad (lib.mod offset 60)}";
 in {
   boot.loader = {
     systemd-boot.enable = true;
@@ -50,6 +58,7 @@ in {
   system.autoUpgrade.enable = true;
   system.autoUpgrade.flake = "github:jakestanger/nixos-config#${hostInfo.name}";
   system.autoUpgrade.upgrade = false; # avoid updating lockfile
+  system.autoUpgrade.dates = upgradeTime;
 
   nixpkgs.config.allowUnfree = true;
 
