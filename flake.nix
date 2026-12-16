@@ -1,7 +1,7 @@
 {
   description = "penelope";
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
 
     # until <https://github.com/NixOS/nixpkgs/pull/495646> merges
     nixpkgs-pcp.url = "github:randomizedcoder/nixpkgs/pcp";
