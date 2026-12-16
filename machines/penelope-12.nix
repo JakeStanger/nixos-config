@@ -1,15 +1,14 @@
-{ pkgs, ... }:
+{ pkgs, cache, ... }:
 let
-  port = 4000;
   cpu-cores = 4;
 in {
-  nix.settings.trusted-users = [ "nix-cache" ];
+  nix.settings.trusted-users = [ cache.user ];
 
-  users.users.nix-cache = {
+  users.users.${cache.user} = {
     isSystemUser = true;
     useDefaultShell = true;
 
-    group = "nix-cache";
+    group = cache.user;
     openssh.authorizedKeys.keys = [
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIL0QB/d1MjWl0cNX+cujQZkxOk18VrMFUMbOqM8mvK6Y nix-build" # penelope-01
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKosmldI1zdM8cxgVikbB8js27G/xMaHU2LR9UJI3Wxt nix-build" # penelope-02
@@ -25,7 +24,7 @@ in {
     ];
   };
 
-  users.groups.nix-cache = { };
+  users.groups.${cache.user} = { };
 
   services.harmonia = {
     enable = true;
@@ -33,10 +32,10 @@ in {
 
     signKeyPaths = [ "/etc/nix/cache-priv-key.pem" ];
     settings = {
-      bind = "0.0.0.0:${toString port}";
+      bind = "0.0.0.0:${toString cache.port}";
       workers = cpu-cores;
     };
   };
 
-  networking.firewall.allowedTCPPorts = [ port ];
+  networking.firewall.allowedTCPPorts = [ cache.port ];
 }

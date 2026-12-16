@@ -2,10 +2,9 @@
 # your system. Help is available in the configuration.nix(5) man page, on
 # https://search.nixos.org/options and in the NixOS manual (`nixos-help`).
 
-{ lib, hostInfo, ... }:
+{ lib, hostInfo, cache, ... }:
 let
-  cacheHost = "penelope-12";
-  isCacheServer = hostInfo.name == cacheHost;
+  isCacheServer = hostInfo.name == cache.host;
 
   host-path = ./machines/${hostInfo.name}.nix;
 in {
