@@ -1,10 +1,12 @@
 name: Check
 on:
   push:
+    branches: [master]
   pull_request:
 
 jobs:
   eval:
+    name: Evaluate all hosts
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
