@@ -36,13 +36,9 @@
         "penelope-cache:PBOpC2twVFeqCFxI8pHkSAAMRiSx8qXr+3TmuZwgx7M=" # penelope-12:/etc/nix/cache-pub-key.pem
       ];
 
-      # TODO: `builders-use-subtituters` should be in build-cache.nix
-      # but setting extraOptions here overrides that.
-      # we need a way to build up modules & merge it.
-      extraOptions = ''
-        builders-use-substitutes = true
-        !include ${config.sops.templates."github-token.conf".path}
-      '';
+    extraOptions = ''
+      !include ${config.sops.templates."github-token.conf".path}
+    '';
   };
 
   system.autoUpgrade.enable = true;

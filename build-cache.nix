@@ -1,19 +1,15 @@
-{ pkgs, config, ... }:
-let 
+{ pkgs, ... }:
+let
   cacheHost = "penelope-12";
   cachePort = 4000;
   cacheUser = "nix-cache";
-in 
+in
  {
+  # builds are offloaded to the cache host, and harmonia signs paths as it serves them,
+  # so clients neither hold the signing key nor push to the cache.
   nix = {
     settings.substituters = [ "http://${cacheHost}:${toString cachePort}" ];
-    settings.post-build-hook = toString
-      (pkgs.writeShellScript "push-to-cache" ''
-        set -euf
-
-        nix store sign --key-file ${config.sops.secrets.cache-priv-key.path} $OUT_PATHS
-        nix copy --to ssh-ng://${cacheUser}@${cacheHost} $OUT_PATHS
-      '');
+    settings.builders-use-substitutes = true;
 
     distributedBuilds = true;
     buildMachines = [{
@@ -25,18 +21,14 @@ in
       sshKey = "/etc/nix/build-machine-key";
       protocol = "ssh-ng";
     }];
-
-    # extraOptions = ''
-    #   builders-use-substitutes = true
-    # '';
   };
+
+  programs.ssh.knownHosts.${cacheHost}.publicKey =
+    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMCassSrjm67AAGVHGAsU3Q5weXejw7ExnEHbKQFV2I2";
 
   programs.ssh.extraConfig = ''
     Host ${cacheHost}
       User ${cacheUser}
       IdentityFile /etc/nix/build-machine-key
-      StrictHostKeyChecking no
   '';
-
-  sops.secrets.cache-priv-key.sopsFile = ./secrets/all.yaml;
 }
