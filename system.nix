@@ -1,5 +1,9 @@
 { hostInfo, config, ... }: 
-{
+let
+  # don't hold up boot (or fail remote-fs.target) when chloe is down;
+  # mount on first access instead
+  nfsOptions = [ "nofail" "_netdev" "x-systemd.automount" ];
+in {
   boot.loader = {
     systemd-boot.enable = true;
     systemd-boot.configurationLimit = 10;
@@ -11,11 +15,13 @@
   fileSystems."/storage" = {
     device = "chloe:/storage";
     fsType = "nfs";
+    options = nfsOptions;
   };
 
   fileSystems."/downloads" = {
     device = "chloe:/downloads";
     fsType = "nfs";
+    options = nfsOptions;
   };
 
   time.timeZone = "Europe/London";
