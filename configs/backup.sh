@@ -6,7 +6,7 @@ storage_class="DEEP_ARCHIVE"
 ignored=(
 	"/var/run/docker.sock"
 	"/var/lib/docker"
-	"/var/lib/postgresql/17/data" # db handled via pg_dumpall in separate script
+	"/var/lib/postgresql/17/data" # db handled by services.postgresqlBackup (penelope-02)
 	"/storage"
 	"/downloads"
 	# pseudo/virtual filesystems commonly bind-mounted by privileged containers

@@ -1,29 +1,25 @@
-{ pkgs, lib, ... }:
+{ config, pkgs, ... }:
 let
-  db-backup-script = pkgs.writeShellApplication {
-    name = "db-backup";
-    runtimeInputs = with pkgs; [ docker gzip ];
-    text = ''
-      docker exec postgres pg_dumpall -U jake --exclude-database=musicbrainz | gzip > /storage/Backups/postgres.tar.gz
-    '';
-  };
+  backupDir = "/storage/Backups/postgres";
+
+  # the module dumps locally as `postgres` (writes are atomic, keeps a .prev);
+  # copy a dated snapshot to the nas, where files are squashed to chloe's user.
+  copy-db-backup = pkgs.writeShellScript "copy-db-backup" ''
+    set -euo pipefail
+    mkdir -p ${backupDir}
+    cp ${config.services.postgresqlBackup.location}/all.sql.gz "${backupDir}/all-$(date +%F).sql.gz"
+    find ${backupDir} -name 'all-*.sql.gz' -mtime +14 -delete
+  '';
 in {
-  systemd.services.db-backup = {
-    after = [ "network-online.target" ];
-    wants = [ "network-online.target" ];
-
-    serviceConfig = {
-      Type = "oneshot";
-      ExecStart = lib.meta.getExe db-backup-script;
-      User = "root";
-      Group = "systemd-journal";
-    };
+  services.postgresqlBackup = {
+    enable = true;
+    startAt = "23:45";
+    pgdumpAllOptions = "--exclude-database=musicbrainz";
   };
 
-  systemd.timers.db-backup = {
-    wantedBy = [ "timers.target" ];
-    timerConfig.OnCalendar = "23:45";
-    timerConfig.Persistent = true;
+  systemd.services.postgresqlBackup = {
+    after = [ "remote-fs.target" ];
+    serviceConfig.ExecStartPost = "+${copy-db-backup}";
   };
 
   services.postgresql = {
