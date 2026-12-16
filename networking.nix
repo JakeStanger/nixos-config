@@ -3,7 +3,8 @@
   networking = {
     hostName = hostInfo.name;
 
-    networkmanager.enable = true;
+    # static addressing via the scripted backend below
+    useDHCP = false;
 
     interfaces = {
       enp1s0f0.ipv4.addresses = [{
