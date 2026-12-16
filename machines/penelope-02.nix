@@ -52,19 +52,28 @@ in {
   services.prometheus.exporters.ipmi = {
     enable = true;
     openFirewall = true;
-    configFile = pkgs.writeText "ipmi-exporter-config.yaml" ''
-      modules:
-        default:
-          user: "ADMIN"
-          pass: "ADMIN" # CHANGEME!!
-          driver: "LAN_2_0"
-          collectors:
-            - bmc
-            - ipmi
-            - chassis
-            - dcmi
-    '';
+    configFile = "/run/credentials/prometheus-ipmi-exporter.service/config";
   };
+
+  # the exporter runs as a dynamic user, so hand it the rendered config as a credential
+  systemd.services.prometheus-ipmi-exporter.serviceConfig.LoadCredential =
+    "config:${config.sops.templates."ipmi-exporter-config.yaml".path}";
+
+  sops.secrets."ipmi/user".restartUnits = [ "prometheus-ipmi-exporter.service" ];
+  sops.secrets."ipmi/pass".restartUnits = [ "prometheus-ipmi-exporter.service" ];
+
+  sops.templates."ipmi-exporter-config.yaml".content = ''
+    modules:
+      default:
+        user: "${config.sops.placeholder."ipmi/user"}"
+        pass: "${config.sops.placeholder."ipmi/pass"}"
+        driver: "LAN_2_0"
+        collectors:
+          - bmc
+          - ipmi
+          - chassis
+          - dcmi
+  '';
 
   # virtualisation.oci-containers.containers = {
   #   postgres = {
