@@ -24,7 +24,8 @@ dirs=()
 if [[ -n "$all" ]]; then
 	# mapfile accounts for spaces in paths
 	# shellcheck disable=SC2086
-	mapfile -t dirs < <(docker inspect --format '{{json .Mounts}}' $all | jq -r '.[] | select(.Type == "bind") | .Source')
+	sources=$(docker inspect --format '{{json .Mounts}}' $all | jq -r '.[] | select(.Type == "bind") | .Source')
+	mapfile -t dirs <<< "$sources"
 fi
 
 is_ignored() {
