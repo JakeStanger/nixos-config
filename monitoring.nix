@@ -108,6 +108,10 @@ in {
     Restart = lib.mkForce "always";
   };
 
+  # these bind to pmcd, so systemd stops them when it crashes, which `Restart` ignores.
+  # bring them back once pmcd has restarted.
+  systemd.services.pmcd.upholds = [ "pmproxy.service" "pmlogger.service" "pmie.service" ];
+
   environment.etc."pcp/pmcd/pmcd.conf".source = pmcdConf;
   systemd.services.pmcd.restartTriggers = [ pmcdConf ];
 
