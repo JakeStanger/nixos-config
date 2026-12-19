@@ -10,7 +10,37 @@ let
     cp ${config.services.postgresqlBackup.location}/all.sql.gz "${backupDir}/all-$(date +%F).sql.gz"
     find ${backupDir} -name 'all-*.sql.gz' -mtime +14 -delete
   '';
+
+  # on failure the metric is dropped, rather than comparing hosts to an old commit
+  fetch-master-revision = pkgs.writeShellApplication {
+    name = "fetch-master-revision";
+    runtimeInputs = [ pkgs.git ];
+    text = ''
+      out=/var/lib/node-exporter/nixos-master.prom
+      trap 'rm -f "$out.tmp" "$out"' ERR
+
+      rev=$(timeout 60 git ls-remote https://github.com/jakestanger/nixos-config refs/heads/master | cut -f1)
+      [[ "$rev" =~ ^[0-9a-f]{40}$ ]]
+
+      cat > "$out.tmp" <<EOF
+      # HELP nixos_master_info Latest commit on the configuration's master branch.
+      # TYPE nixos_master_info gauge
+      nixos_master_info{revision="$rev"} 1
+      EOF
+      mv "$out.tmp" "$out"
+    '';
+  };
 in {
+  systemd.services.fetch-master-revision = {
+    after = [ "network-online.target" ];
+    wants = [ "network-online.target" ];
+    startAt = "*:0/5";
+    serviceConfig = {
+      Type = "oneshot";
+      ExecStart = pkgs.lib.getExe fetch-master-revision;
+    };
+  };
+
   services.postgresqlBackup = {
     enable = true;
     startAt = "23:45";

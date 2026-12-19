@@ -14,7 +14,7 @@
   };
 
   outputs =
-    { nixpkgs, nixpkgs-pcp, sops-nix, nix-virt, ... }:
+    { self, nixpkgs, nixpkgs-pcp, sops-nix, nix-virt, ... }:
     let
       system = "x86_64-linux";
 
@@ -52,6 +52,9 @@
           nix-virt.nixosModules.default
 
           ./configuration.nix
+
+          # exported as a metric, to tell which commit each host is running
+          { system.configurationRevision = self.rev or self.dirtyRev or null; }
         ];
 
         specialArgs = { inherit hostInfo hostMap cache nixpkgs-pcp metricsSources; };

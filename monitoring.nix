@@ -98,6 +98,27 @@ in {
     };
   };
 
+  # host metrics come from pcp, this only covers what it can't:
+  # the state of scheduled jobs, and which commit is deployed
+  services.prometheus.exporters.node = {
+    enable = true;
+    enabledCollectors = [ "systemd" "textfile" ];
+    extraFlags = [
+      "--collector.disable-defaults"
+      "--collector.systemd.unit-include=(nixos-upgrade|s3-backup|postgresqlBackup)[.]service"
+      "--collector.textfile.directory=/etc/node-exporter"
+      "--collector.textfile.directory=/var/lib/node-exporter"
+    ];
+  };
+
+  systemd.tmpfiles.rules = [ "d /var/lib/node-exporter 0755 root root -" ];
+
+  environment.etc."node-exporter/nixos.prom".text = ''
+    # HELP nixos_configuration_info Git commit of the running configuration.
+    # TYPE nixos_configuration_info gauge
+    nixos_configuration_info{revision="${toString config.system.configurationRevision}"} 1
+  '';
+
   # match upstream's unit: managed mode instead of the module's forking daemon.
   # daemonising frees fd 0, libuv's epoll fd lands on it,
   # and pmproxy then aborts on every stop when libuv refuses to close it.

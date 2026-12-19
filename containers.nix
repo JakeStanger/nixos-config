@@ -50,8 +50,8 @@
     };
   };
 
-  # docker prometheus metrics, cadvisor: scrapers only
-  networking.firewall.extraCommands = [ 9323 10000 ]
+  # docker prometheus metrics, cadvisor, node exporter: scrapers only
+  networking.firewall.extraCommands = [ 9100 9323 10000 ]
     |> lib.concatMap (port: map (source: ''
       iptables -A nixos-fw -p tcp --dport ${toString port} -s ${source} -j nixos-fw-accept
     '') metricsSources)
